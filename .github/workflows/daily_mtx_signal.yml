@@ -1,0 +1,40 @@
+name: Daily MTX Signal LINE Notification
+
+on:
+  # 預設開啟手動觸發（至 GitHub Actions 頁面點選 Run workflow 即可測試推播）
+  workflow_dispatch:
+    inputs:
+      strategy:
+        description: "選擇執行策略 (donchian_breakout / ema_atr_trend / bollinger_squeeze / rsi_pullback)"
+        required: false
+        default: "donchian_breakout"
+
+  # 確認 GitHub Repo Secrets 已設定 LINE_CHANNEL_ACCESS_TOKEN 後，可取消下方註解啟用每日台股收盤自動推播：
+  # schedule:
+  #   - cron: "15 6 * * 1-5"   # 台灣時間週一至週五 14:15 (UTC 06:15)
+
+jobs:
+  notify-mtx-signal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compute MTX signal & send LINE notification
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: |
+          python scripts/daily_signal_notify.py \
+            --strategy "${{ github.event.inputs.strategy || 'donchian_breakout' }}" \
+            --send-line

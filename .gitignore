@@ -1,0 +1,25 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Local Data Cache & Backtest Outputs
+data/
+outputs/
+*.parquet
+*.html
+!docs/*.html
+
+# Secrets & Credentials
+.env
+*.pfx
+*.pem
+*secret*.json
+
+# Jupyter / Colab Checkpoints
+.ipynb_checkpoints/
+.DS_Store
